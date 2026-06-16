@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>夏日忧愁</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;400;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a1a2e;font-family:'Noto Serif SC',serif}
+#scene{position:relative;width:100%;height:100%;overflow:hidden;cursor:none}
+#cursor-glow{position:fixed;width:120px;height:120px;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,220,150,0.15) 0%,rgba(255,200,100,0.05) 40%,transparent 70%);transition:opacity 0.3s}
+/* Sky */
+#sky{position:absolute;top:0;left:0;width:100%;height:65%;transition:background 3s ease;background:linear-gradient(180deg,#87CEEB 0%,#B0E0E6 30%,#FFE4B5 70%,#FFDAB9 100%)}
+#sun{position:absolute;top:8%;right:18%;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#FFF8DC,#FFD700,#FFA500);box-shadow:0 0 60px 20px rgba(255,200,50,0.4),0 0 120px 60px rgba(255,165,0,0.15);transition:all 3s ease}
+#sun-rays{position:absolute;top:8%;right:18%;width:80px;height:80px;transform:translate(0,0);animation:sunPulse 4s ease-in-out infinite}
+@keyframes sunPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}
+/* Clouds */
+.cloud{position:absolute;background:rgba(255,255,255,0.8);border-radius:50%;filter:blur(2px)}
+.cloud::before,.cloud::after{content:'';position:absolute;background:inherit;border-radius:50%}
+#cloud1{top:10%;left:-10%;width:120px;height:40px;animation:cloudDrift1 45s linear infinite}
+#cloud1::before{width:60px;height:30px;top:-15px;left:20px}
+#cloud1::after{width:80px;height:35px;top:-10px;left:50px}
+#cloud2{top:18%;left:30%;width:90px;height:30px;animation:cloudDrift2 60s linear infinite;opacity:0.6}
+#cloud2::before{width:50px;height:25px;top:-12px;left:15px}
+#cloud2::after{width:60px;height:28px;top:-8px;left:35px}
+#cloud3{top:6%;left:60%;width:100px;height:35px;animation:cloudDrift3 55s linear infinite;opacity:0.7}
+#cloud3::before{width:55px;height:28px;top:-14px;left:18px}
+#cloud3::after{width:70px;height:30px;top:-10px;left:40px}
+@keyframes cloudDrift1{0%{transform:translateX(0)}100%{transform:translateX(120vw)}}
+@keyframes cloudDrift2{0%{transform:translateX(0)}100%{transform:translateX(100vw)}}
+@keyframes cloudDrift3{0%{transform:translateX(0)}100%{transform:translateX(110vw)}}
+/* Window */
+#window-container{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(90vw,700px);height:70%;z-index:10}
+#window-frame{position:absolute;top:0;left:0;width:100%;height:100%;border:12px solid #5C4033;border-top-width:16px;border-radius:8px 8px 0 0;box-shadow:inset 0 0 30px rgba(0,0,0,0.2),0 0 40px rgba(0,0,0,0.3);z-index:20;background:transparent}
+#window-frame::before{content:'';position:absolute;top:0;left:50%;width:6px;height:100%;background:#5C4033;transform:translateX(-50%);z-index:21}
+#window-frame::after{content:'';position:absolute;top:50%;left:0;width:100%;height:6px;background:#5C4033;transform:translateY(-50%);z-index:21}
+#window-sill{position:absolute;bottom:-18px;left:-20px;width:calc(100% + 40px);height:22px;background:linear-gradient(180deg,#6B4226,#5C4033);border-radius:0 0 4px 4px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:22}
+/* Windchime */
+#windchime{position:absolute;top:-5px;right:15%;z-index:25;cursor:pointer}
+#windchime-string{width:2px;height:50px;background:#8B7355;margin:0 auto}
+#windchime-top{width:30px;height:8px;background:linear-gradient(180deg,#C0A882,#8B7355);border-radius:2px;margin:0 auto}
+#windchime-pipes{display:flex;justify-content:center;gap:4px;margin-top:2px}
+.windchime-pipe{width:3px;background:linear-gradient(180deg,#D4AF37,#C0A882);border-radius:0 0 2px 2px;animation:pipeSwing 3s ease-in-out infinite;transform-origin:top center}
+.windchime-pipe:nth-child(1){height:22px;animation-delay:0s}
+.windchime-pipe:nth-child(2){height:28px;animation-delay:0.3s}
+.windchime-pipe:nth-child(3){height:18px;animation-delay:0.6s}
+.windchime-pipe:nth-child(4){height:25px;animation-delay:0.2s}
+.windchime-pipe:nth-child(5){height:20px;animation-delay:0.5s}
+@keyframes pipeSwing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+#windchime-sail{width:10px;height:10px;background:#E8D5B7;border-radius:50%;margin:2px auto 0;animation:sailSwing 2.5s ease-in-out infinite}
+@keyframes sailSwing{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+/* Small Plant */
+#plant{position:absolute;bottom:0;left:12%;z-index:23;cursor:pointer}
+#plant-pot{width:30px;height:22px;background:linear-gradient(180deg,#CD853F,#A0522D);border-radius:0 0 6px 6px;margin:0 auto}
+#plant-pot::before{content:'';display:block;width:36px;height:6px;background:linear-gradient(180deg,#DEB887,#CD853F);border-radius:3px 3px 0 0;margin-left:-3px}
+#plant-stem{width:3px;height:35px;background:linear-gradient(180deg,#2E8B57,#3CB371);margin:0 auto;position:relative}
+#plant-leaf1,#plant-leaf2{position:absolute;width:16px;height:10px;background:#3CB371;border-radius:50% 0 50% 0}
+#plant-leaf1{top:8px;left:3px;transform:rotate(-30deg)}
+#plant-leaf2{top:18px;right:3px;transform:rotate(30deg) scaleX(-1)}
+#plant-flower{display:none;position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:14px;height:14px}
+#plant-flower::before{content:'';position:absolute;width:14px;height:14px;background:radial-gradient(circle,#FFB6C1,#FF69B4);border-radius:50%}
+/* Book */
+#book{position:absolute;bottom:0;right:12%;z-index:23;cursor:pointer}
+#book-body{width:40px;height:10px;background:linear-gradient(180deg,#8B4513,#654321);border-radius:2px;position:relative;transform:rotate(-5deg)}
+#book-body::before{content:'';position:absolute;top:-1px;left:2px;width:36px;height:3px;background:#F5DEB3;border-radius:1px}
+#book-body::after{content:'';position:absolute;top:3px;left:2px;width:36px;height:1px;background:rgba(0,0,0,0.1)}
+/* Girl CSS Art */
+#girl{position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:15;cursor:pointer}
+#girl-hair-back{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);width:52px;height:70px;background:linear-gradient(180deg,#2C1810,#1a0f08);border-radius:26px 26px 20px 20px;z-index:0}
+#girl-head{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);width:46px;height:50px;background:linear-gradient(180deg,#FDEBD0,#F5CBA7);border-radius:23px 23px 20px 20px;z-index:2}
+#girl-bun{position:absolute;bottom:130px;left:50%;transform:translateX(-50%);width:30px;height:28px;background:linear-gradient(180deg,#2C1810,#1a0f08);border-radius:50%;z-index:3}
+#girl-bun::after{content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:20px;height:12px;background:#2C1810;border-radius:0 0 10px 10px}
+#girl-bun-pin{position:absolute;bottom:140px;left:55%;width:8px;height:2px;background:#D4AF37;border-radius:1px;transform:rotate(15deg);z-index:4}
+/* Girl Face */
+#girl-eyebrow-l,#girl-eyebrow-r{position:absolute;width:10px;height:2px;background:#5C4033;border-radius:1px;z-index:5;transition:all 1s ease}
+#girl-eyebrow-l{bottom:116px;left:calc(50% - 14px)}
+#girl-eyebrow-r{bottom:116px;left:calc(50% + 4px)}
+#girl-eye-l,#girl-eye-r{position:absolute;width:7px;height:7px;background:radial-gradient(circle at 40% 40%,#2C1810,#1a0f08);border-radius:50%;z-index:5;transition:all 1s ease}
+#girl-eye-l{bottom:108px;left:calc(50% - 12px)}
+#girl-eye-r{bottom:108px;left:calc(50% + 5px)}
+#girl-eye-highlight-l,#girl-eye-highlight-r{position:absolute;width:2px;height:2px;background:rgba(255,255,255,0.8);border-radius:50%;z-index:6}
+#girl-eye-highlight-l{bottom:112px;left:calc(50% - 11px)}
+#girl-eye-highlight-r{bottom:112px;left:calc(50% + 7px)}
+#girl-nose{position:absolute;bottom:104px;left:50%;transform:translateX(-50%);width:4px;height:3px;background:rgba(200,160,130,0.5);border-radius:50%;z-index:5}
+#girl-mouth{position:absolute;bottom:98px;left:50%;transform:translateX(-50%);width:8px;height:3px;background:rgba(200,100,100,0.6);border-radius:0 0 4px 4px;z-index:5;transition:all 1s ease}
+#girl-blush-l,#girl-blush-r{position:absolute;width:10px;height:6px;background:rgba(255,150,150,0.3);border-radius:50%;z-index:4}
+#girl-blush-l{bottom:104px;left:calc(50% - 18px)}
+#girl-blush-r{bottom:104px;left:calc(50% + 8px)}
+#girl-hair-front{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);width:50px;height:20px;background:linear-gradient(180deg,#2C1810,#3D2317);border-radius:25px 25px 0 0;z-index:4}
+#girl-hair-strand-l,#girl-hair-strand-r{position:absolute;width:6px;background:linear-gradient(180deg,#2C1810,#3D2317);border-radius:0 0 3px 3px;z-index:4}
+#girl-hair-strand-l{bottom:95px;left:calc(50% - 25px);height:30px;transform:rotate(5deg)}
+#girl-hair-strand-r{bottom:95px;left:calc(50% + 19px);height:28px;transform:rotate(-5deg)}
+/* Girl Body */
+#girl-body{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:65px;background:linear-gradient(180deg,#F5F5DC,#FAEBD7);border-radius:10px 10px 0 0;z-index:1}
+#girl-body::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:15px;background:linear-gradient(180deg,#F5F5DC,#FFF8DC);border-radius:10px 10px 0 0}
+#girl-arm-l,#girl-arm-r{position:absolute;bottom:20px;z-index:2}
+#girl-arm-l{left:calc(50% - 40px);width:25px;height:12px;background:linear-gradient(90deg,#FAEBD7,#F5CBA7);border-radius:6px;transform:rotate(-10deg)}
+#girl-arm-r{left:calc(50% + 15px);width:25px;height:12px;background:linear-gradient(90deg,#F5CBA7,#FAEBD7);border-radius:6px;transform:rotate(10deg)}
+#girl-hand-l,#girl-hand-r{position:absolute;bottom:18px;width:10px;height:10px;background:#F5CBA7;border-radius:50%;z-index:3}
+#girl-hand-l{left:calc(50% - 44px)}
+#girl-hand-r{left:calc(50% + 34px)}
+/* Particles Canvas */
+#particles-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:30;pointer-events:none}
+/* Rain Canvas */
+#rain-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:28;pointer-events:none;opacity:0;transition:opacity 2s}
+/* Melancholy Bar */
+#melancholy-bar{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(80vw,300px);height:4px;background:rgba(255,255,255,0.1);border-radius:2px;z-index:100;overflow:hidden}
+#melancholy-fill{height:100%;width:0%;background:linear-gradient(90deg,#FFD700,#FF8C00,#9370DB,#4B0082);border-radius:2px;transition:width 1s ease}
+#melancholy-label{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.4);font-size:10px;font-family:'ZCOOL XiaoWei',serif;z-index:100;letter-spacing:2px}
+/* Emotion Text */
+#emotion-text{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(255,255,255,0);font-size:clamp(18px,4vw,32px);font-family:'ZCOOL XiaoWei',serif;z-index:200;pointer-events:none;transition:color 2s ease;letter-spacing:4px;text-shadow:0 0 20px rgba(0,0,0,0.3)}
+/* Opening Sequence */
+#opening{position:fixed;top:0;left:0;width:100%;height:100%;background:#1a1a2e;z-index:500;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#opening-text{color:#F5DEB3;font-family:'ZCOOL XiaoWei',serif;font-size:clamp(24px,6vw,48px);letter-spacing:8px;opacity:0;animation:openingFade 4s ease forwards}
+#opening-sub{color:rgba(245,222,179,0.5);font-family:'Noto Serif SC',serif;font-size:clamp(12px,2vw,16px);letter-spacing:4px;margin-top:20px;opacity:0;animation:openingFade 4s ease 1.5s forwards}
+@keyframes openingFade{0%{opacity:0;transform:translateY(10px)}30%{opacity:1;transform:translateY(0)}80%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-10px)}}
+/* Ending Sequence */
+#ending{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(26,26,46,0);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;transition:background 3s}
+#ending-text1{color:#F5DEB3;font-family:'ZCOOL XiaoWei',serif;font-size:clamp(20px,5vw,40px);letter-spacing:6px;opacity:0;transition:opacity 3s}
+#ending-text2{color:rgba(245,222,179,0.6);font-family:'Noto Serif SC',serif;font-size:clamp(12px,2.5vw,18px);letter-spacing:3px;margin-top:30px;opacity:0;transition:opacity 3s 2s}
+#restart-btn{margin-top:50px;padding:12px 36px;background:transparent;border:1px solid rgba(245,222,179,0.3);color:rgba(245,222,179,0.6);font-family:'ZCOOL XiaoWei',serif;font-size:16px;letter-spacing:4px;cursor:pointer;border-radius:4px;opacity:0;transition:opacity 2s 4s,background 0.3s,border-color 0.3s}
+#restart-btn:hover{background:rgba(245,222,179,0.1);border-color:rgba(245,222,179,0.5)}
+/* Floating Text Fragments */
+.floating-text{position:absolute;color:rgba(255,255,255,0.15);font-family:'Noto Serif SC',serif;font-size:14px;pointer-events:none;z-index:50;animation:floatUp 12s ease forwards}
+@keyframes floatUp{0%{opacity:0;transform:translateY(0)}10%{opacity:0.15}80%{opacity:0.1}100%{opacity:0;transform:translateY(-200px)}}
+/* Responsive */
+@media(max-width:600px){
+#window-container{width:95vw;height:60%}
+#girl-head{width:38px;height:42px}
+#girl-bun{width:24px;height:22px;bottom:118px}
+#girl-body{width:50px;height:55px}
+#sun{width:60px;height:60px}
+#windchime{right:10%;transform:scale(0.8)}
+#plant{left:8%;transform:scale(0.8)}
+#book{right:8%;transform:scale(0.8)}
+}
+@media(max-width:400px){
+#window-container{width:98vw;height:55%}
+#girl{transform:translateX(-50%) scale(0.85)}
+}
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="cursor-glow"></div>
+  <div id="sky">
+    <div id="sun"></div>
+    <div id="cloud1" class="cloud"></div>
+    <div id="cloud2" class="cloud"></div>
+    <div id="cloud3" class="cloud"></div>
+  </div>
+  <div id="window-container">
+    <div id="window-frame">
+      <div id="windchime">
+        <div id="windchime-top"></div>
+        <div id="windchime-string"></div>
+        <div id="windchime-pipes">
+          <div class="windchime-pipe"></div>
+          <div class="windchime-pipe"></div>
+          <div class="windchime-pipe"></div>
+          <div class="windchime-pipe"></div>
+          <div class="windchime-pipe"></div>
+        </div>
+        <div id="windchime-sail"></div>
+      </div>
+    </div>
+    <div id="window-sill"></div>
+    <div id="plant">
+      <div id="plant-stem">
+        <div id="plant-leaf1"></div>
+        <div id="plant-leaf2"></div>
+        <div id="plant-flower"></div>
+      </div>
+      <div id="plant-pot"></div>
+    </div>
+    <div id="book">
+      <div id="book-body"></div>
+    </div>
+    <div id="girl">
+      <div id="girl-hair-back"></div>
+      <div id="girl-body"></div>
+      <div id="girl-arm-l"></div>
+      <div id="girl-arm-r"></div>
+      <div id="girl-hand-l"></div>
+      <div id="girl-hand-r"></div>
+      <div id="girl-head"></div>
+      <div id="girl-hair-front"></div>
+      <div id="girl-hair-strand-l"></div>
+      <div id="girl-hair-strand-r"></div>
+      <div id="girl-bun"></div>
+      <div id="girl-bun-pin"></div>
+      <div id="girl-eyebrow-l"></div>
+      <div id="girl-eyebrow-r"></div>
+      <div id="girl-eye-l"></div>
+      <div id="girl-eye-r"></div>
+      <div id="girl-eye-highlight-l"></div>
+      <div id="girl-eye-highlight-r"></div>
+      <div id="girl-nose"></div>
+      <div id="girl-mouth"></div>
+      <div id="girl-blush-l"></div>
+      <div id="girl-blush-r"></div>
+    </div>
+  </div>
+  <canvas id="particles-canvas"></canvas>
+  <canvas id="rain-canvas"></canvas>
+</div>
+<div id="melancholy-bar"><div id="melancholy-fill"></div></div>
+<div id="melancholy-label">忧愁</div>
+<div id="emotion-text"></div>
+<div id="opening"><div id="opening-text">那年夏天</div><div id="opening-sub">风铃还在窗边</div></div>
+<div id="ending">
+  <div id="ending-text1">夏天总会过去的</div>
+  <div id="ending-text2">但那个下午，风铃还记得</div>
+  <button id="restart-btn">再一个夏天</button>
+</div>
+
+<script>
+(function(){
+  // ===== State =====
+  let melancholy = 0;
+  let isRaining = false;
+  let isEnding = false;
+  let audioCtx = null;
+  let blinkTimer = 0;
+  let isBlinking = false;
+  let plantBloomed = false;
+  let lastInteraction = 0;
+  const particles = [];
+  const rainDrops = [];
+  const floatingTexts = [
+    '那年蝉鸣很长','风吹过窗帘','午后的光','她没有说话',
+    '夏天是什么时候结束的','云走了很远','影子慢慢变长',
+    '有些事来不及','窗外的绿','时间好像停了','风铃又响了',
+    '那个下午','光落在书上','安静的夏天','远处的声音'
+  ];
+  const emotionThresholds = [
+    {at:15, text:'风变凉了'},
+    {at:30, text:'蝉鸣突然安静'},
+    {at:50, text:'她在想什么呢'},
+    {at:70, text:'夏天快要结束了'},
+    {at:90, text:'有些事说不出口'}
+  ];
+  let shownEmotions = new Set();
+
+  // ===== Canvas Setup =====
+  const pCanvas = document.getElementById('particles-canvas');
+  const pCtx = pCanvas.getContext('2d');
+  const rCanvas = document.getElementById('rain-canvas');
+  const rCtx = rCanvas.getContext('2d');
+
+  function resizeCanvases(){
+    pCanvas.width = window.innerWidth;
+    pCanvas.height = window.innerHeight;
+    rCanvas.width = window.innerWidth;
+    rCanvas.height = window.innerHeight;
+  }
+  resizeCanvases();
+  window.addEventListener('resize', resizeCanvases);
+
+  // ===== Audio =====
+  function initAudio(){
+    if(audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+
+  function playCicada(){
+    if(!audioCtx) return;
+    const dur = 3 + Math.random()*4;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.frequency.value = 40 + Math.random()*30;
+    lfoGain.gain.value = 200;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    osc.type = 'sawtooth';
+    osc.frequency.value = 800 + Math.random()*400;
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.03, audioCtx.currentTime + 0.5);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    lfo.start();
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+    lfo.stop(audioCtx.currentTime + dur);
+  }
+
+  function playWindChime(){
+    if(!audioCtx) return;
+    const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    const note = notes[Math.floor(Math.random()*notes.length)];
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = note;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 2);
+    // Second harmonic
+    const osc2 = audioCtx.createOscillator();
+    const gain2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.value = note * 2;
+    gain2.gain.setValueAtTime(0.02, audioCtx.currentTime);
+    gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+    osc2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    osc2.start();
+    osc2.stop(audioCtx.currentTime + 1.5);
+  }
+
+  function playRainSound(){
+    if(!audioCtx) return;
+    const bufferSize = audioCtx.sampleRate * 2;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1)*0.02;
+    const source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 800;
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0;
+    gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 3);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    source.start();
+    return {source, gain};
+  }
+
+  let rainAudio = null;
+
+  // ===== Melancholy System =====
+  function addMelancholy(amount){
+    if(isEnding) return;
+    melancholy = Math.min(100, melancholy + amount);
+    updateVisuals();
+    checkEmotions();
+    if(melancholy >= 100) triggerEnding();
+  }
+
+  function updateVisuals(){
+    document.getElementById('melancholy-fill').style.width = melancholy + '%';
+    const t = melancholy / 100;
+    // Sky color transition
+    const sky = document.getElementById('sky');
+    const r1 = Math.round(135 - t*80);
+    const g1 = Math.round(206 - t*140);
+    const b1 = Math.round(235 - t*60);
+    const r2 = Math.round(255 - t*100);
+    const g2 = Math.round(228 - t*150);
+    const b2 = Math.round(181 + t*40);
+    const r3 = Math.round(176 - t*60);
+    const g3 = Math.round(196 - t*140);
+    const b3 = Math.round(222 - t*20);
+    sky.style.background = 'linear-gradient(180deg, rgb('+r1+','+g1+','+b1+') 0%, rgb('+r3+','+g3+','+b3+') 30%, rgb('+r2+','+g2+','+b2+') 70%, rgb('+Math.round(255-t*80)+','+Math.round(218-t*140)+','+Math.round(185+t*30)+') 100%)';
+
+    // Sun transition
+    const sun = document.getElementById('sun');
+    const sunTop = 8 + t*25;
+    const sunRight = 18 + t*30;
+    sun.style.top = sunTop + '%';
+    sun.style.right = sunRight + '%';
+    const sunR = Math.round(255 - t*60);
+    const sunG = Math.round(215 - t*120);
+    const sunB = Math.round(0 + t*100);
+    sun.style.background = 'radial-gradient(circle, rgb('+sunR+','+sunG+','+Math.min(220,sunB+100)+'), rgb('+Math.round(sunR*0.8)+','+Math.round(sunG*0.6)+','+sunB+'), rgb('+Math.round(sunR*0.6)+','+Math.round(sunG*0.3)+','+Math.round(sunB*1.2)+'))';
+    sun.style.boxShadow = '0 0 '+(60-t*30)+'px '+(20-t*10)+'px rgba('+sunR+','+sunG+','+Math.min(220,sunB+100)+','+(0.4-t*0.2)+'), 0 0 '+(120-t*60)+'px '+(60-t*30)+'px rgba('+Math.round(sunR*0.8)+','+Math.round(sunG*0.5)+','+sunB+','+(0.15-t*0.1)+')';
+
+    // Girl expression
+    updateGirlExpression(t);
+
+    // Clouds opacity
+    document.querySelectorAll('.cloud').forEach(function(c) {
+      c.style.opacity = 0.6 + t*0.4;
+    });
+  }
+
+  function updateGirlExpression(t){
+    const eyeL = document.getElementById('girl-eye-l');
+    const eyeR = document.getElementById('girl-eye-r');
+    const hlL = document.getElementById('girl-eye-highlight-l');
+    const hlR = document.getElementById('girl-eye-highlight-r');
+    const browL = document.getElementById('girl-eyebrow-l');
+    const browR = document.getElementById('girl-eyebrow-r');
+    const mouth = document.getElementById('girl-mouth');
+    const blushL = document.getElementById('girl-blush-l');
+    const blushR = document.getElementById('girl-blush-r');
+
+    if(!isBlinking){
+      // Eyes get slightly smaller/sadder
+      const eyeH = Math.max(4, 7 - t*2);
+      const eyeW = Math.max(5, 7 - t*1);
+      eyeL.style.width = eyeW + 'px';
+      eyeL.style.height = eyeH + 'px';
+      eyeR.style.width = eyeW + 'px';
+      eyeR.style.height = eyeH + 'px';
+    }
+
+    // Eyebrows - from neutral to sad
+    const browAngle = t * 8;
+    browL.style.transform = 'rotate(' + (-browAngle) + 'deg)';
+    browR.style.transform = 'rotate(' + browAngle + 'deg)';
+    // Inner ends go up for sad expression
+    browL.style.transformOrigin = 'right center';
+    browR.style.transformOrigin = 'left center';
+
+    // Mouth - from slight smile to flat to slight frown
+    if(t < 0.3){
+      mouth.style.width = '8px';
+      mouth.style.height = '3px';
+      mouth.style.borderRadius = '0 0 4px 4px';
+    } else if(t < 0.6){
+      mouth.style.width = '6px';
+      mouth.style.height = '2px';
+      mouth.style.borderRadius = '1px';
+    } else {
+      mouth.style.width = '6px';
+      mouth.style.height = '2px';
+      mouth.style.borderRadius = '4px 4px 0 0';
+      mouth.style.transform = 'translateX(-50%) translateY(' + ((t-0.6)*4) + 'px)';
+    }
+
+    // Blush fades
+    blushL.style.opacity = Math.max(0, 1 - t*1.5);
+    blushR.style.opacity = Math.max(0, 1 - t*1.5);
+  }
+
+  function blink(){
+    if(isEnding) return;
+    const eyeL = document.getElementById('girl-eye-l');
+    const eyeR = document.getElementById('girl-eye-r');
+    const hlL = document.getElementById('girl-eye-highlight-l');
+    const hlR = document.getElementById('girl-eye-highlight-r');
+    isBlinking = true;
+    eyeL.style.height = '1px';
+    eyeR.style.height = '1px';
+    hlL.style.opacity = '0';
+    hlR.style.opacity = '0';
+    setTimeout(function(){
+      const t = melancholy/100;
+      const eyeH = Math.max(4, 7 - t*2);
+      eyeL.style.height = eyeH + 'px';
+      eyeR.style.height = eyeH + 'px';
+      hlL.style.opacity = '1';
+      hlR.style.opacity = '1';
+      isBlinking = false;
+    }, 150);
+  }
+
+  // ===== Particle System =====
+  function Particle(type, x, y){
+    this.type = type;
+    this.x = x || Math.random() * pCanvas.width;
+    this.y = y || Math.random() * pCanvas.height;
+    this.life = 1;
+    this.maxLife = 1;
+    this.phase = 0;
+    this.rot = 0;
+    this.rotV = 0;
+    switch(type){
+      case 'dandelion':
+        this.vx = (Math.random()-0.5)*0.5;
+        this.vy = -0.2 - Math.random()*0.3;
+        this.size = 2 + Math.random()*2;
+        this.maxLife = 8 + Math.random()*6;
+        this.life = this.maxLife;
+        this.color = 'rgba(255,255,255,';
+        break;
+      case 'ambient':
+        this.vx = (Math.random()-0.5)*0.3;
+        this.vy = (Math.random()-0.5)*0.2;
+        this.size = 1 + Math.random()*1.5;
+        this.maxLife = 6 + Math.random()*4;
+        this.life = this.maxLife;
+        this.color = 'rgba(255,220,150,';
+        break;
+      case 'dream':
+        this.vx = (Math.random()-0.5)*0.8;
+        this.vy = -0.5 - Math.random()*0.5;
+        this.size = 2 + Math.random()*3;
+        this.maxLife = 5 + Math.random()*4;
+        this.life = this.maxLife;
+        this.color = 'rgba(180,150,255,';
+        break;
+      case 'wind':
+        this.vx = 2 + Math.random()*3;
+        this.vy = (Math.random()-0.5)*1;
+        this.size = 1 + Math.random()*1;
+        this.maxLife = 2 + Math.random()*1;
+        this.life = this.maxLife;
+        this.color = 'rgba(255,255,255,';
+        break;
+      case 'warm':
+        this.vx = (Math.random()-0.5)*1;
+        this.vy = -0.8 - Math.random()*0.5;
+        this.size = 2 + Math.random()*2;
+        this.maxLife = 3 + Math.random()*2;
+        this.life = this.maxLife;
+        this.color = 'rgba(255,200,100,';
+        break;
+      case 'page':
+        this.vx = (Math.random()-0.5)*3;
+        this.vy = -1 - Math.random()*2;
+        this.rot = Math.random()*Math.PI*2;
+        this.rotV = (Math.random()-0.5)*0.1;
+        this.size = 4 + Math.random()*4;
+        this.maxLife = 4 + Math.random()*2;
+        this.life = this.maxLife;
+        this.color = 'rgba(245,222,179,';
+        break;
+      case 'flower':
+        this.vx = (Math.random()-0.5)*1.5;
+        this.vy = -0.5 - Math.random()*1;
+        this.size = 2 + Math.random()*2;
+        this.maxLife = 3 + Math.random()*2;
+        this.life = this.maxLife;
+        this.color = 'rgba(255,150,180,';
+        break;
+      case 'firefly':
+        this.vx = (Math.random()-0.5)*0.5;
+        this.vy = (Math.random()-0.5)*0.5;
+        this.size = 2 + Math.random()*2;
+        this.maxLife = 4 + Math.random()*3;
+        this.life = this.maxLife;
+        this.phase = Math.random()*Math.PI*2;
+        this.color = 'rgba(200,255,100,';
+        break;
+    }
+  }
+
+  Particle.prototype.update = function(dt){
+    this.life -= dt;
+    this.x += this.vx;
+    this.y += this.vy;
+    if(this.type === 'dandelion'){
+      this.vx += (Math.random()-0.5)*0.05;
+      this.vy += (Math.random()-0.5)*0.02;
+    }
+    if(this.type === 'firefly'){
+      this.vx += (Math.random()-0.5)*0.1;
+      this.vy += (Math.random()-0.5)*0.1;
+      this.vx *= 0.98;
+      this.vy *= 0.98;
+    }
+    if(this.type === 'page'){
+      this.vy += 0.02;
+      this.rot += this.rotV;
+    }
+  };
+
+  Particle.prototype.draw = function(ctx){
+    var alpha = Math.max(0, this.life / this.maxLife);
+    if(this.type === 'page'){
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot);
+      ctx.fillStyle = this.color + (alpha*0.7) + ')';
+      ctx.fillRect(-this.size/2, -this.size/4, this.size, this.size/2);
+      ctx.restore();
+    } else if(this.type === 'firefly'){
+      var glow = 0.5 + 0.5*Math.sin(Date.now()*0.005 + this.phase);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+      ctx.fillStyle = this.color + (alpha*glow) + ')';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size*2, 0, Math.PI*2);
+      ctx.fillStyle = this.color + (alpha*glow*0.2) + ')';
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+      ctx.fillStyle = this.color + alpha + ')';
+      ctx.fill();
+      if(this.type === 'dandelion'){
+        for(var i=0;i<5;i++){
+          var angle = (i/5)*Math.PI*2 + Date.now()*0.001;
+          ctx.beginPath();
+          ctx.moveTo(this.x, this.y);
+          ctx.lineTo(this.x + Math.cos(angle)*this.size*1.5, this.y + Math.sin(angle)*this.size*1.5);
+          ctx.strokeStyle = this.color + (alpha*0.5) + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  };
+
+  // ===== Rain System =====
+  function RainDrop(){
+    this.reset();
+  }
+
+  RainDrop.prototype.reset = function(){
+    this.x = Math.random() * rCanvas.width;
+    this.y = -10 - Math.random()*100;
+    this.speed = 8 + Math.random()*8;
+    this.length = 10 + Math.random()*15;
+    this.opacity = 0.1 + Math.random()*0.2;
+  };
+
+  RainDrop.prototype.update = function(){
+    this.y += this.speed;
+    this.x -= 1;
+    if(this.y > rCanvas.height) this.reset();
+  };
+
+  RainDrop.prototype.draw = function(ctx){
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.lineTo(this.x - 1, this.y + this.length);
+    ctx.strokeStyle = 'rgba(180,200,220,' + this.opacity + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  };
+
+  // ===== Emotion Text =====
+  function checkEmotions(){
+    for(var i=0;i<emotionThresholds.length;i++){
+      var th = emotionThresholds[i];
+      if(melancholy >= th.at && !shownEmotions.has(th.at)){
+        shownEmotions.add(th.at);
+        showEmotionText(th.text);
+      }
+    }
+  }
+
+  function showEmotionText(text){
+    var el = document.getElementById('emotion-text');
+    el.textContent = text;
+    el.style.color = 'rgba(255,255,255,0.8)';
+    setTimeout(function(){ el.style.color = 'rgba(255,255,255,0)'; }, 3000);
+  }
+
+  // ===== Floating Text Fragments =====
+  function spawnFloatingText(){
+    if(melancholy < 45) return;
+    var text = floatingTexts[Math.floor(Math.random()*floatingTexts.length)];
+    var el = document.createElement('div');
+    el.className = 'floating-text';
+    el.textContent = text;
+    el.style.left = (10 + Math.random()*80) + '%';
+    el.style.top = (30 + Math.random()*40) + '%';
+    document.getElementById('scene').appendChild(el);
+    setTimeout(function(){ el.remove(); }, 12000);
+  }
+
+  // ===== Rain =====
+  function startRain(){
+    if(isRaining) return;
+    isRaining = true;
+    rCanvas.style.opacity = '1';
+    for(var i=0;i<150;i++) rainDrops.push(new RainDrop());
+    rainAudio = playRainSound();
+    addMelancholy(5);
+  }
+
+  function stopRain(){
+    if(!isRaining) return;
+    isRaining = false;
+    rCanvas.style.opacity = '0';
+    rainDrops.length = 0;
+    if(rainAudio){
+      rainAudio.gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2);
+      setTimeout(function(){ try{rainAudio.source.stop();}catch(e){} }, 2500);
+      rainAudio = null;
+    }
+  }
+
+  // ===== Ending =====
+  function triggerEnding(){
+    if(isEnding) return;
+    isEnding = true;
+    var ending = document.getElementById('ending');
+    ending.style.display = 'flex';
+    setTimeout(function(){ ending.style.background = 'rgba(26,26,46,0.95)'; }, 100);
+    setTimeout(function(){ document.getElementById('ending-text1').style.opacity = '1'; }, 1000);
+    setTimeout(function(){ document.getElementById('ending-text2').style.opacity = '1'; }, 3000);
+    setTimeout(function(){ document.getElementById('restart-btn').style.opacity = '1'; }, 5000);
+  }
+
+  // ===== Restart =====
+  document.getElementById('restart-btn').addEventListener('click', function(){
+    melancholy = 0;
+    isEnding = false;
+    isRaining = false;
+    plantBloomed = false;
+    shownEmotions.clear();
+    particles.length = 0;
+    rainDrops.length = 0;
+    rCanvas.style.opacity = '0';
+    if(rainAudio){
+      try{rainAudio.source.stop();}catch(e){}
+      rainAudio = null;
+    }
+    document.getElementById('ending').style.display = 'none';
+    document.getElementById('ending').style.background = 'rgba(26,26,46,0)';
+    document.getElementById('ending-text1').style.opacity = '0';
+    document.getElementById('ending-text2').style.opacity = '0';
+    document.getElementById('restart-btn').style.opacity = '0';
+    document.getElementById('plant-flower').style.display = 'none';
+    document.getElementById('plant-leaf1').style.background = '#3CB371';
+    document.getElementById('plant-leaf2').style.background = '#3CB371';
+    updateVisuals();
+  });
+
+  // ===== Interactions =====
+  function getEventPos(e){
+    if(e.touches && e.touches.length > 0){
+      return {x: e.touches[0].clientX, y: e.touches[0].clientY};
+    }
+    return {x: e.clientX, y: e.clientY};
+  }
+
+  // Sky click - rain
+  document.getElementById('sky').addEventListener('click', function(e){
+    initAudio();
+    if(melancholy > 30){
+      if(isRaining){
+        stopRain();
+      } else {
+        startRain();
+      }
+      addMelancholy(3);
+    } else {
+      addMelancholy(2);
+    }
+  });
+  document.getElementById('sky').addEventListener('touchend', function(e){
+    e.preventDefault();
+    initAudio();
+    if(melancholy > 30){
+      if(isRaining) stopRain(); else startRain();
+      addMelancholy(3);
+    } else {
+      addMelancholy(2);
+    }
+  });
+
+  // Windchime click
+  document.getElementById('windchime').addEventListener('click', function(e){
+    e.stopPropagation();
+    initAudio();
+    playWindChime();
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<15;i++){
+      particles.push(new Particle('wind', rect.left + rect.width/2, rect.top + rect.height/2));
+    }
+    addMelancholy(4);
+  });
+  document.getElementById('windchime').addEventListener('touchend', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    initAudio();
+    playWindChime();
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<15;i++){
+      particles.push(new Particle('wind', rect.left + rect.width/2, rect.top + rect.height/2));
+    }
+    addMelancholy(4);
+  });
+
+  // Plant click
+  document.getElementById('plant').addEventListener('click', function(e){
+    e.stopPropagation();
+    initAudio();
+    if(!plantBloomed){
+      plantBloomed = true;
+      document.getElementById('plant-flower').style.display = 'block';
+      document.getElementById('plant-leaf1').style.background = '#2E8B57';
+      document.getElementById('plant-leaf2').style.background = '#2E8B57';
+    }
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<12;i++){
+      particles.push(new Particle('flower', rect.left + rect.width/2, rect.top));
+    }
+    addMelancholy(3);
+  });
+  document.getElementById('plant').addEventListener('touchend', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    initAudio();
+    if(!plantBloomed){
+      plantBloomed = true;
+      document.getElementById('plant-flower').style.display = 'block';
+      document.getElementById('plant-leaf1').style.background = '#2E8B57';
+      document.getElementById('plant-leaf2').style.background = '#2E8B57';
+    }
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<12;i++){
+      particles.push(new Particle('flower', rect.left + rect.width/2, rect.top));
+    }
+    addMelancholy(3);
+  });
+
+  // Book click
+  document.getElementById('book').addEventListener('click', function(e){
+    e.stopPropagation();
+    initAudio();
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<10;i++){
+      particles.push(new Particle('page', rect.left + rect.width/2, rect.top));
+    }
+    addMelancholy(5);
+  });
+  document.getElementById('book').addEventListener('touchend', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    initAudio();
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<10;i++){
+      particles.push(new Particle('page', rect.left + rect.width/2, rect.top));
+    }
+    addMelancholy(5);
+  });
+
+  // Girl click
+  document.getElementById('girl').addEventListener('click', function(e){
+    e.stopPropagation();
+    initAudio();
+    blink();
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<10;i++){
+      particles.push(new Particle('warm', rect.left + rect.width/2, rect.top + rect.height*0.3));
+    }
+    addMelancholy(6);
+  });
+  document.getElementById('girl').addEventListener('touchend', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    initAudio();
+    blink();
+    var rect = this.getBoundingClientRect();
+    for(var i=0;i<10;i++){
+      particles.push(new Particle('warm', rect.left + rect.width/2, rect.top + rect.height*0.3));
+    }
+    addMelancholy(6);
+  });
+
+  // Cursor glow
+  var cursorGlow = document.getElementById('cursor-glow');
+  document.addEventListener('mousemove', function(e){
+    cursorGlow.style.left = e.clientX + 'px';
+    cursorGlow.style.top = e.clientY + 'px';
+  });
+  document.addEventListener('touchmove', function(e){
+    cursorGlow.style.left = e.touches[0].clientX + 'px';
+    cursorGlow.style.top = e.touches[0].clientY + 'px';
+  });
+
+  // General scene click for melancholy
+  document.getElementById('scene').addEventListener('click', function(){
+    initAudio();
+    addMelancholy(1);
+  });
+
+  // ===== Main Loop =====
+  var lastTime = performance.now();
+  var cicadaTimer = 0;
+  var dandelionTimer = 0;
+  var ambientTimer = 0;
+  var dreamTimer = 0;
+  var floatTextTimer = 0;
+  var fireflyTimer = 0;
+  var blinkInterval = 3000 + Math.random()*4000;
+
+  function gameLoop(now){
+    var dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    if(!isEnding){
+      // Auto melancholy increase (very slow)
+      melancholy = Math.min(100, melancholy + dt * 0.15);
+      updateVisuals();
+
+      // Cicada sounds
+      cicadaTimer += dt;
+      if(cicadaTimer > 5 + Math.random()*8){
+        cicadaTimer = 0;
+        if(audioCtx && melancholy < 70) playCicada();
+      }
+
+      // Dandelion seeds
+      dandelionTimer += dt;
+      if(dandelionTimer > 2 + Math.random()*3){
+        dandelionTimer = 0;
+        particles.push(new Particle('dandelion'));
+      }
+
+      // Ambient particles
+      ambientTimer += dt;
+      if(ambientTimer > 1 + Math.random()*2){
+        ambientTimer = 0;
+        particles.push(new Particle('ambient'));
+      }
+
+      // Dream particles (higher melancholy)
+      if(melancholy > 40){
+        dreamTimer += dt;
+        if(dreamTimer > 3 + Math.random()*4){
+          dreamTimer = 0;
+          particles.push(new Particle('dream'));
+        }
+      }
+
+      // Fireflies
+      if(melancholy > 60){
+        fireflyTimer += dt;
+        if(fireflyTimer > 0.5 + Math.random()*1){
+          fireflyTimer = 0;
+          particles.push(new Particle('firefly',
+            Math.random() * pCanvas.width,
+            pCanvas.height * 0.3 + Math.random() * pCanvas.height * 0.5
+          ));
+        }
+      }
+
+      // Floating text
+      if(melancholy > 45){
+        floatTextTimer += dt;
+        if(floatTextTimer > 6 + Math.random()*8){
+          floatTextTimer = 0;
+          spawnFloatingText();
+        }
+      }
+
+      // Blinking
+      blinkTimer += dt * 1000;
+      if(blinkTimer > blinkInterval){
+        blinkTimer = 0;
+        blinkInterval = 2000 + Math.random()*4000;
+        blink();
+      }
+
+      // Check ending
+      if(melancholy >= 100) triggerEnding();
+    }
+
+    // Update & draw particles
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    for(var i = particles.length - 1; i >= 0; i--){
+      particles[i].update(dt);
+      particles[i].draw(pCtx);
+      if(particles[i].life <= 0) particles.splice(i, 1);
+    }
+
+    // Update & draw rain
+    if(isRaining){
+      rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+      for(var j=0;j<rainDrops.length;j++){
+        rainDrops[j].update();
+        rainDrops[j].draw(rCtx);
+      }
+    }
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  // ===== Opening Sequence =====
+  var opening = document.getElementById('opening');
+  setTimeout(function(){
+    opening.style.transition = 'opacity 2s';
+    opening.style.opacity = '0';
+    setTimeout(function(){
+      opening.style.display = 'none';
+      initAudio();
+      requestAnimationFrame(gameLoop);
+    }, 2000);
+  }, 5000);
+
+  // Prevent default touch behaviors
+  document.addEventListener('touchstart', function(e){
+    if(e.target.closest('#restart-btn')) return;
+    e.preventDefault();
+  }, {passive: false});
+
+})();
+</script>
+</body>
+</html>
